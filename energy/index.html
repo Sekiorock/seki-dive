@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>セキオエナジーロック</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;800&family=Chakra+Petch:wght@500;700&display=swap">
@@ -2247,8 +2248,28 @@ async function npcTalk(n){
     else await talk([{id,expr:'smile',t:['ワシの財は燃える鉄から生まれた。\nだが……ワシはまだ"本気で燃えた"ことがない。','My fortune was born of burning iron.\nAnd yet... I have never truly burned.']}]);
   }else if(id==='hexa'){
     if(S.rank<3)await talk([{id,t:['この「闘」の道場はあたしの庭。\n主任になったら、相手してあげる。','This 闘 dojo is my turf.\nMake Chief, and I\'ll give you a match.']}]);
-    else if(S.stats.wins>0)await talk([{id,expr:'surprise',t:['……この前のは、まぐれだから！\nもう一回よ、もう一回！','...Last time was a fluke, okay!?\nRematch. NOW.']}]);
-    else await talk([{id,expr:'smile',t:['おっ、来たね主任サン。\nΔH速読み、勝負！','Well well, Chief.\nSpeed ΔH duel — bring it!']}]);
+    else{
+      const intro=S.stats.wins>0
+        ?{id,expr:'surprise',t:['……この前のは、まぐれだから！\nΔH速読み、もう一回勝負よ！','...Last time was a fluke, okay!?\nSpeed ΔH duel — rematch, NOW!']}
+        :{id,expr:'smile',t:['おっ、来たね主任サン。あたしと勝負しない？\nΔH速読み――符号を見た瞬間に読む競走よ。','Well well, Chief. Up for a duel?\nSpeed ΔH — call the sign the instant you see it.']};
+      const ans=await talk([intro,{choice:[
+        {t:['⚡ 勝負する！（参加費 100）','⚡ Duel! (entry fee 100)'],value:'go'},
+        {t:['また今度……','Maybe later...'],value:'no'},
+      ]}]);
+      if(ans!=='go'){
+        await talk([{id,expr:'smile',t:['ふふ、逃げたね。気が向いたらまた声かけて。\n「闘」の道場でも待ってるから！','Heh, chicken. Come back when you\'re ready.\nI\'ll be waiting at the 闘 dojo too!']}]);
+      }else if(S.wallet<100){
+        await talk([{id,expr:'surprise',t:['……って、参加費 100 持ってないじゃん！\n昇進ボーナスかピタリ賞で稼いできな。','...Wait, you don\'t even HAVE the 100 entry!\nGo earn a bonus or a bullseye first.']}]);
+      }else{
+        payWallet(-100);
+        await talk([{id,expr:'smile',t:['よし、ルールは簡単――8問先取！\nマイナスは発熱、プラスは吸熱。6秒以内に押す！','Rules are simple — first to 8!\nMinus = exo, plus = endo. Answer within 6 seconds!']}]);
+        await howtoOnce('battle');
+        btNetReset();
+        BT.fromField=true;
+        show('scr-battle');
+        startGhostRace([GHOSTS[0]]);
+      }
+    }
   }else if(id==='miku'){
     await talk([{id,expr:'smile',t:['カイロってすごいよね。鉄が錆びるだけで\nあったか〜い！ ……それ、発熱反応っていうんだって。','Hand warmers are amazing! Iron just rusts\nand gets all toasty! ...They call it exothermic.']}]);
   }else if(id==='yuuki'){
@@ -5049,10 +5070,12 @@ $('btJoin').addEventListener('click',async()=>{
   payWallet(-100);
   await talk([{id:'hexa',expr:'smile',t:['来たね。ルールは簡単、ΔH速読み8問先取。\n……言っとくけど、あたし負けたことないから。','You came. Simple rules: first to 8 correct ΔH calls.\n...Just so you know, I\'ve never lost.']}]);
   await howtoOnce('battle');
+  BT.fromField=false;
   startGhostRace();
 });
-function startGhostRace(){
-  BT.mode='ghost';BT.on=true;BT.q=0;BT.me=0;BT.gh=[0,0,0];
+function startGhostRace(roster){
+  BT.roster=roster||GHOSTS;
+  BT.mode='ghost';BT.on=true;BT.q=0;BT.me=0;BT.gh=BT.roster.map(()=>0);
   BT.deckIdx=BT_DECK.map((_,i)=>i).sort(()=>Math.random()-.5);
   $('btLobby').hidden=true;$('btRoom').hidden=true;$('btRace').hidden=false;
   const box=$('btRacers');box.innerHTML='';
@@ -5061,13 +5084,13 @@ function startGhostRace(){
       <div class="racer__track"><span class="racer__name">${esc(label)}</span><div class="racer__bar"></div></div>
       <span class="racer__score">0/8</span></div>`;
   box.insertAdjacentHTML('beforeend',mk(S.avatar,S.name,true));
-  GHOSTS.forEach(g=>box.insertAdjacentHTML('beforeend',mk(g.id,name(g.id),false)));
-  GHOSTS.forEach((g,i)=>scheduleGhost(i));
+  BT.roster.forEach(g=>box.insertAdjacentHTML('beforeend',mk(g.id,name(g.id),false)));
+  BT.roster.forEach((g,i)=>scheduleGhost(i));
   nextQ();
 }
 function scheduleGhost(i){
   if(!BT.on||BT.mode!=='ghost')return;
-  const g=GHOSTS[i];
+  const g=BT.roster[i];
   const behind=BT.me-BT.gh[i];
   const base=g.speed[0]+Math.random()*(g.speed[1]-g.speed[0]);
   const t=base*(behind>0?0.78:behind<0?1.25:1);
@@ -5150,13 +5173,14 @@ async function endGhostRace(won,ghostIdx=0){
     const diff=8-BT.me;
     fx.penalty();
     await talk([
-      {id:GHOSTS[ghostIdx].id,expr:'smile',t:diff<=1
+      {id:(BT.roster||GHOSTS)[ghostIdx].id,expr:'smile',t:diff<=1
         ?[`あっぶな……！ あと${diff}問だったじゃん。\n……正直ヒヤッとした。もう一回やる？`,`THAT was close...! You were only ${diff} away.\n...Honestly, you scared me. Rematch?`]
         :['まだまだだね。ΔHの符号、見た瞬間に読む！\n悔しかったら、もう一回。','Not quite there. Read the SIGN the instant you see it!\nFrustrated? Go again.']},
     ]);
     pulseBtn($('btJoin'));
   }
-  openBattle();
+  if(BT.fromField){BT.fromField=false;show('scr-field');}
+  else openBattle();
 }
 $('btBack').addEventListener('click',async()=>{
   sfx.tap();
@@ -5166,7 +5190,7 @@ $('btBack').addEventListener('click',async()=>{
     else if(BT.on)toast(tt('途中退出……参加費は返ってこない！','You quit mid-match... no refund!'));
     btNetReset();
   }else if(BT.on){BT.on=false;BT.timers.forEach(clearTimeout);BT.timers=[];toast(tt('途中退出……参加費は返ってこない！','You quit mid-match... no refund!'));}
-  BT.on=false;show('scr-field');
+  BT.on=false;BT.fromField=false;show('scr-field');
 });
 
 /* ═══════════ 名刺・設定 ═══════════ */
@@ -5270,3 +5294,4 @@ try{
 }catch(e){init();}
 
 </script>
+</body></html>
