@@ -761,6 +761,7 @@ html[lang="en"] .ediagram__ylabel { writing-mode: horizontal-tb; transform: tran
     <button class="btn btn--small btn--ghost" id="btnArch" type="button">資料室</button>
     <button class="btn btn--small btn--ghost" id="btnQRf" type="button">QR</button>
     <button class="btn btn--small btn--ghost" id="btnReset" type="button">はじめから</button>
+    <button class="btn btn--small btn--ghost" id="btnHome" type="button" hidden>⛩ 化学共和国へ</button>
   </div>
 </section>
 
@@ -1459,6 +1460,7 @@ const STATIC_TEXT=[
   ['btnALabel','はなす','TALK'],
   ['btnMeishi','名刺','Card'],
   ['btnReset','はじめから','Reset'],
+  ['btnHome','⛩ 化学共和国へ','⛩ To the Republic'],
   ['cmbLabel','連続正解','Streak'],
   ['ctTitle','営業フロア・契約審査','Sales Floor — Contract Review'],
   ['ctHead','熱 取 引 契 約 書','HEAT TRADE CONTRACT'],
@@ -2700,6 +2702,7 @@ $('qrCopy').addEventListener('click',async()=>{
 });
 $('btnQR').addEventListener('click',()=>{sfx.tap();openQR();});
 $('btnQRf').addEventListener('click',()=>{sfx.tap();openQR();});
+$('btnHome').addEventListener('click',()=>{sfx.tap();location.href='../';});
 
 
 /* ═══════════ 学びの資料室（社会での応用） ═══════════ */
@@ -5279,8 +5282,9 @@ function init(){
   // Web公開版（GitHub Pagesなど）では自動でオンライン接続→他プレイヤー表示
   try{
     const h=location.hostname;
-    if(h&&!/claude|anthropic|usercontent/.test(h)&&window.firebase){
-      fbConnect().then(ok=>{if(ok&&typeof presenceInit==='function')presenceInit();});
+    if(h&&!/claude|anthropic|usercontent/.test(h)){
+      $('btnHome').hidden=false; // 公開版のみ：共和国（旧・中央広場）へ戻る
+      if(window.firebase)fbConnect().then(ok=>{if(ok&&typeof presenceInit==='function')presenceInit();});
     }
   }catch(e){}
 }

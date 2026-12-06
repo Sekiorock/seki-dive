@@ -1,6 +1,6 @@
 {
   "app.title": "セキオダイブ",
-  "home.name": "セキオロック中央広場",
+  "home.name": "セキオロック化学共和国",
   "home.subtitle": "科学政府セキオロック",
   "topbar.guest": "ゲスト",
   "topbar.langLabel": "言語の切り替え",
@@ -297,7 +297,7 @@
   "admin.set.quitFine": "対戦の途中退出・放置の罰金",
   "admin.set.itemMax": "ロック物販の品を持てる数",
   "admin.set.worlds": "ワールドの開閉（授業の進度に合わせて）",
-  "admin.set.shrineHead": "御神体（中央広場のミニゲームの祠）",
+  "admin.set.shrineHead": "御神体（化学共和国のミニゲームの祠）",
   "admin.set.shrine": "御神体ヘンリー男爵（気体の溶解ラボ）",
   "admin.set.shrineShow": "出現",
   "admin.set.shrineHide": "消す",
